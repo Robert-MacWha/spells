@@ -6,13 +6,6 @@
 	import type { Chain as OnboardChain } from '@web3-onboard/common';
 	import Onboard, { type WalletState, type OnboardAPI } from '@web3-onboard/core'
 	import injectedModule from '@web3-onboard/injected-wallets'
-	import { createWalletClient, custom, type Hex } from 'viem';
-
-	interface UserAction {
-		to: string;
-		value: string;
-		data: string;
-	}
 
 	const VIEM_CHAINS: Record<string, ViemChain> = {
 		'0x1': mainnet,
@@ -56,49 +49,10 @@
 			wallet = wallets[0];
 		}
 	}
-
-	async function handleCastSpell(userActions: UserAction[]) {
-		if (!wallet) {
-			alert('Please connect your wallet first');
-			return;
-		}
-
-		try {
-			const provider = wallet.provider;
-			const chainId = parseInt(wallet.chains[0].id, 16);
-			const chain = Object.values(VIEM_CHAINS).find(c => c.id === chainId);
-
-			if (!chain) {
-				throw new Error('Unsupported chain');
-			}
-
-			const walletClient = createWalletClient({
-				chain,
-				transport: custom(provider),
-			});
-
-			// Send batch transactions
-			for (const action of userActions) {
-				const hash = await walletClient.sendTransaction({
-					account: wallet.accounts[0].address as Hex,
-					to: action.to as Hex,
-					value: BigInt(action.value),
-					data: action.data as Hex,
-				});
-
-				console.log('Transaction sent:', hash);
-			}
-
-			alert(`Cast spell with ${userActions.length} transaction(s)!`);
-		} catch (error) {
-			console.error('Failed to cast spell:', error);
-			alert('Failed to cast spell: ' + (error as Error).message);
-		}
-	}
 </script>
 
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<h1>Spells</h1>
+<p>Perform pre-programed crypto actions with a single click.  Like magic!</p>
 
 {#if wallet}
 	<p>Connected: {wallet.accounts[0].address}</p>
@@ -106,14 +60,14 @@
 	<button onclick={handleConnectWallet}>Connect Wallet</button>
 {/if}
 
-<div class="cards-container">
+<div class="cards-container d-flex">
 	{#each cardsData as card}
 		<Card
 			name={card.name}
 			description={card.description}
 			imageUrl={card.imageUrl}
 			userActions={card.userActions}
-			onCastSpell={handleCastSpell}
+			wallet={wallet}
 		/>
 	{/each}
 </div>
