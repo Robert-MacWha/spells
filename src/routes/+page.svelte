@@ -66,6 +66,7 @@
 			name={card.name}
 			description={card.description}
 			imageUrl={card.imageUrl}
+			chainId={card.chainId}
 			userActions={card.userActions}
 			wallet={wallet}
 		/>
